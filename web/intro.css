@@ -80,6 +80,23 @@ html:lang(zh) #port h1{font:normal min(6.85vw,10.9vh)/1.14 var(--type);letter-sp
  #port .launch{top:71%;gap:16px}
 }
 @media(max-width:365px){#port .harbourMark{font-size:.88rem}#port .utilities button{width:35px;height:35px}#port #locale{width:42px}}
+
+#port .wild{position:absolute;left:max(7.45%,env(safe-area-inset-left));bottom:max(3.1%,env(safe-area-inset-bottom));display:inline-flex;align-items:center;gap:9px;min-height:44px;color:#ffe1aa;text-decoration:none;font-size:clamp(14px,1.12vw,18px);letter-spacing:.04em;white-space:nowrap;text-shadow:0 1px 4px #010814,0 0 10px #010814;touch-action:manipulation}
+#port .wild svg{width:18px;height:18px;filter:drop-shadow(0 0 5px #f5bb6144)}
+#port .wild svg:last-child{width:12px;height:12px}
+#port .wild:is(:hover,:focus-visible) span{text-decoration:underline;text-underline-offset:4px}
+#port .wild:focus-visible{outline:2px solid var(--tint);outline-offset:2px;border-radius:4px}
+#port.fault .wild{display:none}
+@media(max-aspect-ratio:6/5){
+ #port .wild{left:50%;transform:translateX(-50%);bottom:env(safe-area-inset-bottom);font-size:13px;gap:6px}
+ #port:not(.fault) .launch{bottom:calc(46px + env(safe-area-inset-bottom))}
+}
+@media(min-aspect-ratio:6/5) and (max-width:1090px), (min-aspect-ratio:6/5) and (max-height:540px){
+ #port .wild{left:auto;right:max(4vw,env(safe-area-inset-right));bottom:env(safe-area-inset-bottom);font-size:13px}
+}
+@media(aspect-ratio:6/5){
+ #port .wild{left:50%;right:auto}
+}
 @media(prefers-reduced-motion:reduce){#port *,#port:before{transition:none!important}}
 
 @media(min-aspect-ratio:1) and (max-aspect-ratio:6/5){

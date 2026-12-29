@@ -33,7 +33,7 @@ start.onclick=()=>{if(failed){location.reload();return}if(ready){start.blur();pi
 window.addEventListener('keydown',e=>{
  if(!document.body.classList.contains('intro'))return;
  e.stopImmediatePropagation();
- if(log.open||e.target.tagName==='BUTTON')return;
+ if(log.open||e.target.closest('button, a'))return;
  if([' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)start.click()}
 },true);
 document.addEventListener('DOMContentLoaded',()=>{

@@ -5,7 +5,7 @@ import hashlib
 root = Path(__file__).resolve().parent
 expected = {
     "Sea-of-Memories.html": "7c76d4464cf660aa772daade17dd01b6c6541114b0dd3653c47e62fb698e200b",
-    "dist/index.html": "54bfb311965246cbbbf7c00306d55281559ee55094eb765cda62b65fc09e866d",
+    "dist/index.html": "2fb56f59c3cb84c8905e179efc11d01c0fa2ee03ebfa74260a0acd9f4f1b23f0",
     "dist/square.jpg": "eb4e8178d2c52aadee41371cb1098b5af9cf38d5386fa01b83c6f071ae33839a",
     "dist/tall.jpg": "507cb0fb7b5ec40985dc4ffe2d346bdcca990db05e0f7f9ee0d1d2fca64c9fb3",
     "dist/wide.jpg": "4fa0c897b976a0ea1be1de8924b813923476904c9472df6d34fdac64e621e318"

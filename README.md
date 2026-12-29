@@ -8,6 +8,12 @@ A calico in a paper boat is heading for a winter town inside a glass sphere. A s
 
 [![A calico sails towards the illuminated harbour in a glass sphere](web/wide.jpg)](https://river031167-alt.github.io/windbell-harbour/)
 
+[**Featured on Web Is Wild · 收录于 Web Is Wild**](https://webiswild.com/play/windbell-harbour)
+
+[Thomas Geelens’s notes](https://webiswild.com/play/windbell-harbour#process) tell the story of the little stretch of sea between the boat and home. We measured it from the tips of the calico’s ears to the dock.
+
+[制作解读](https://webiswild.com/play/windbell-harbour#process)里提到了小船和家之间的那片海。为了留出那一点距离，我们量过三花耳尖到码头之间的像素。
+
 ## Play
 
 Use a WebGL 2 browser. The site opens in Chinese or English according to your browser language. Switch languages in the upper right.
