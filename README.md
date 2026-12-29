@@ -1,12 +1,12 @@
 # Sea of Memories · Windbell Harbour  |  记忆星海 · 风铃港
 
-[**Play now · 在线试玩**](https://windbell-harbour.smoky-elf-4220.chatgpt.site/) · [The making of Windbell Harbour · 制作手记](PROCESS.md) · [Prompts · 提示词](PROMPTS.md)
+[**Play now · 在线试玩**](https://river031167-alt.github.io/windbell-harbour/) · [The making of Windbell Harbour · 制作手记](PROCESS.md) · [Prompts · 提示词](PROMPTS.md)
 
 **Knock on the glass. The harbour remembers.**
 
 A calico in a paper boat is heading for a winter town inside a glass sphere. A silver fish shows the way. Knock twice, pause for a beat, then knock once. Keep that rhythm in mind for the voyage home.
 
-[![A calico sails towards the illuminated harbour in a glass sphere](web/wide.jpg)](https://windbell-harbour.smoky-elf-4220.chatgpt.site/)
+[![A calico sails towards the illuminated harbour in a glass sphere](web/wide.jpg)](https://river031167-alt.github.io/windbell-harbour/)
 
 ## Play
 

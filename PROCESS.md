@@ -1,5 +1,5 @@
 # How Windbell Harbour learned a knock
-[Play the game](https://windbell-harbour.smoky-elf-4220.chatgpt.site/) · [Original prompt excerpts and translations](PROMPTS.md) · [Build the game](README.md#build-version-0411)
+[Play the game](https://river031167-alt.github.io/windbell-harbour/) · [Original prompt excerpts and translations](PROMPTS.md) · [Build the game](README.md#build-version-0411)
 
 *Development notes for Sea of Memories · Windbell Harbour, version 0.41.1. We used GPT-6.3 Astra in Codex to develop and iterate on a Three.js game. The images on this page are in-engine views. The story below includes a detail from the return journey.*
 
