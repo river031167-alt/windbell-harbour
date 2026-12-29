@@ -1,7 +1,11 @@
 # How Windbell Harbour learned a knock
 [Play the game](https://river031167-alt.github.io/windbell-harbour/) · [Original prompt excerpts and translations](PROMPTS.md) · [Build the game](README.md#build-version-0411)
 
-*Development notes for Sea of Memories · Windbell Harbour, version 0.41.1. We used GPT-6.3 Astra in Codex to develop and iterate on a Three.js game. The images on this page are in-engine views. The story below includes a detail from the return journey.*
+*Development notes for Sea of Memories · Windbell Harbour, version 0.42.0. We used GPT-6.3 Astra in Codex to develop and iterate on a Three.js game. The images on this page are in-engine views. The story below includes a detail from the return journey.*
+
+## A turn starts with a glance
+
+For 0.42.0 we watched two calicos walk the same route across the rug. The one that looked back before moving its feet felt more alive. On land, a tight turn now slows the cat down and the tail follows the shoulders. At sea, a splash catches one ear first. The cat tracks the fish, then shifts its weight while the paper hull rolls underneath it. The same simulation clock drives the fish and the cat, so pausing holds the whole gesture.
 
 ## Leave a little sea between the boat and home
 

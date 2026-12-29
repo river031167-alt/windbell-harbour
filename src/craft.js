@@ -973,14 +973,24 @@ let arm=pos(group(cat),.29,.42,-.08);
 toe(arm,0xf8dcbc,0,.184,0,.103,.27,.112);
 toe(arm,0xffefcf,0,.419,0,.127,.15,.12);
 for(let i=-1;i<=1;i++)toe(arm,0xffecd6,i*.076,.54-.031*abs(i),0,.059,.085,.078);
-// Time-based gaze: the head leads, with a smaller follow-through in the chest.
-const gaze={yaw:0,pitch:0,tilt:0,reach:0};
+// The nearer ear reacts to the splash. Eyes, shoulders and seat settle in turn.
+// Sample the guide on the simulation clock even if a frame has several steps.
+const gaze={yaw:0,pitch:0,tilt:0,reach:0,chest:0,shift:0,listen:0,side:0,bank:0};
+const guidePoint=new V();
 function watch(dt){
- const dx=clamp((finBody.position.x-boat.position.x)*.44,-1,1);
- const leap=smooth(-.08,.53,finBody.position.y);
+ const c=fishClock,active=phase!=='start',n=narrow();
+ const guide=active?fishPos(c.t,guidePoint):finBody.position;
+ const keel=active?mix(x*n,mobile()?0:-1.82,1-smooth(0,1.44,launch)):boat.position.x;
+ const dx=clamp((guide.x-keel)/Math.max(.75,2.26*n),-1,1);
+ const leap=active?smooth(-.08,.66,guide.y):0;
+ const age=c.t-c.last;
+ const splash=active&&age>=0?exp(-4.6*age):0;
  const curious=.5+.5*sin(1.24*time+1.18*sin(.78*time));
- let yaw=-dx*(.053+curious*.162+.31*leap),pitch=-.014-.117*curious+.09*leap;
- let reach=0,tilt=dx*.059*(curious+.64*leap);
+ const interest=phase==='play'?Math.max(leap,.64*splash):0;
+ const watchFish=interest*(waiting()&&paw.visible?.12:1);
+ let yaw=-dx*(.055+curious*.18+.52*watchFish);
+ let pitch=-.014-.11*curious+.22*watchFish-.08*splash*(c.landing?1:0);
+ let reach=0,tilt=dx*(.067*curious+.114*watchFish);
  if(waiting()){
   const tap=exp(-3.1*(time-pattern.last));
   reach=smooth(1.03,1.75,clockIn)*(.44+.22*curious+(paw.visible?.25:0)+.61*tap);
@@ -990,17 +1000,39 @@ function watch(dt){
    let look=clamp((pawPoint.x-W*.5)/H,-.5,.5);
    yaw=yaw*.23-.83*look;pitch=.31*(.59-pawPoint.y/H);tilt=.14*look
   }
+ }else if(phase==='play'&&stage==='pier'){
+  // Follow the selected token until its light lifts away from the water.
+  const j=aimTag>=0?aimTag:caught[0]>caught[1]?0:1;
+  const side=j*2-1,age=time-caught[j];
+  const focus=aimTag>=0?1:1-smooth(.09,.58,age);
+  const lift=aimTag>=0?0:smooth(0,.36,age);
+  yaw=mix(yaw,-side*(.64-.31*lift),focus);
+  tilt=mix(tilt,side*.153,focus);
+  pitch=mix(pitch,-.125+.36*lift,focus);
  }else if(falling.visible){
   const follow=.42+.58*smooth(2.5,.8,clockIn);
   yaw=mix(yaw,-Math.atan2(falling.position.x-boat.position.x,Math.max(3,dist)),follow);
   pitch=mix(pitch,Math.atan2(falling.position.y-1.35,Math.max(4,dist)),follow);
-  tilt=.136*sin(2.28*clockIn)*follow*Math.sign(target||1)
+  // A brief sideways glance, leaving a nearby collectible in focus.
+  const glance=.61*watchFish*smooth(3,10,dist);
+  yaw=mix(yaw,-dx*.63,glance);
+  pitch=mix(pitch,.14,glance);
+  tilt=.136*sin(2.28*clockIn)*follow*Math.sign(target||1)+.12*dx*glance
  }else if(phase==='end'){
   const age=time-giftAt;
   yaw=.04*cos(time*1.17);pitch=.19*smooth(0,1,age);tilt=.129*sin(time*1.37);
   reach=.94*smooth(2.12,2.83,age)*(1-smooth(3.83,4.59,age))
  }
- for(let [key,v] of Object.entries({yaw,pitch,tilt,reach}))gaze[key]=mix(gaze[key],v,1-exp(-dt*(key==='tilt'?4.8:8)));
+ const g=gaze,look=1-exp(-dt*9.6),settle=1-exp(-dt*4.7);
+ g.listen=mix(g.listen,splash,1-exp(-dt*32));
+ g.side=mix(g.side,dx,1-exp(-dt*20));
+ g.yaw=mix(g.yaw,yaw,stage==='pier'&&aimTag>=0?1-exp(-dt*17):look);
+ g.pitch=mix(g.pitch,pitch,look);
+ g.tilt=mix(g.tilt,tilt,settle);
+ g.reach=mix(g.reach,reach,1-exp(-dt*8));
+ g.chest=mix(g.chest,g.yaw,settle);
+ g.shift=mix(g.shift,g.chest,1-exp(-dt*3.2));
+ g.bank=mix(g.bank,clamp(vel*.10,-1,1),1-exp(-dt*6.2));
 }
 function liftPaw(pulse){
  breeze.value=time;
@@ -1013,18 +1045,23 @@ function liftPaw(pulse){
  for(let i=0;i<2;i++){
   let a=time*1.51+i*21.4+.4*sin(time*1.31),ear=alertEars[i];
   let turn=.18*(i?1:-1)*Math.pow(Math.max(0,cos(a)),22)*sin(a*9)+.12*pulse;
-  turn+=(i===+(finBody.position.x>boat.position.x)?1:-1)*.137*exp(-6*(fishClock.t-fishClock.last));
+  const near=clamp((i?1:-1)*gaze.side);
+  turn+=(i?-1:1)*(.035+.193*near)*gaze.listen;
   turn+=.034*sin(time*3.6+i*2.83)+.125*yaw;
   ear.rotation.z=turn;ear.position.x=1.247*sin(turn);ear.position.y=-(i?.32:-.32)*sin(turn)
  }
- cat.rotation.set(.016*breath-.045*pulse,yaw*.21-.048*reach,.022*sin(time*1.62)+.17*tilt);
+ // Keep the hips planted. The neck levels against the hull, the chest follows.
+ const balance=.036*gaze.bank-.42*boat.rotation.z;
+ cat.rotation.set(.016*breath-.045*pulse-.26*boat.rotation.x,
+  .245*gaze.chest-.048*reach,.016*sin(time*1.62)+.17*tilt+balance+.066*gaze.shift);
  cat.scale.set(1-.009*breath,1+.018*breath,1-.008*breath);
  // Rotate both shells about the seat while leaning to watch the guide.
- const lean=.037*reach+.016*yaw-.009*breath;
+ const lean=.037*reach+.064*gaze.shift-.009*breath;
  backCoat.rotation.z=haunch.rotation.z=lean;
  backCoat.position.set(.14*sin(lean),.14*(1-cos(lean)),0);
  haunch.position.set(-.24*sin(lean),.14+.24*cos(lean),0);
- nape.rotation.set(pitch+.021*breath-.126*pulse,yaw,tilt-.062*reach,'YXZ');
- nape.position.y=.724+.008*breath+.019*reach;
+ nape.rotation.set(pitch+.015*breath-.126*pulse-.45*boat.rotation.x,
+  yaw-.085*gaze.chest,tilt-.062*reach-.38*boat.rotation.z-.045*gaze.bank,'YXZ');
+ nape.position.y=.724+.009*breath+.019*reach+.016*abs(yaw)-.014*abs(gaze.bank);
  tendWick(time)
 }

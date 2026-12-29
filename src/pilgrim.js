@@ -266,7 +266,7 @@ function stepFish(dt){
   c.splashX=spot.x;c.splashZ=spot.z-walk;c.last=c.t;c.landing=newAge>0
  }
 }
-function fishPos(t){
+function fishPos(t,out=new V()){
  let c=fishClock,dt=t-c.peak;
  // Keep angular velocity continuous on either side of each leap.
  let a=.45*dt+(pi-.45*(c.next-c.peak))*smooth(0,c.next-c.peak-2.36,dt);
@@ -283,7 +283,7 @@ function fishPos(t){
  let height=(c.half%3===2?.88:1.31)+.116*sin(c.peak*1.4);
  let baseline=-.279-.078*cos(2.66*t)-.083*sin(t);
  let y=Math.max(baseline,height*(1-dt*dt/.292)+.034);
- let p=new V(xx,y,z);
+ let p=out.set(xx,y,z);
  if(t<1.54&&c.start){let u=smooth(0,1.54,t);p.lerp(c.start,1-u);p.y-=.37*sin(pi*u);p.z-=.61*sin(pi*u)}
  return p
 }

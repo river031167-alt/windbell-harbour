@@ -49,40 +49,40 @@ function groundPaws(){
  }
 }
 function walkRig(){
- let s=visit,pace=s.pace,a=s.steps,hop=s.mode==='board'?sin(pi*clamp((s.board-.84)/.74)):sin(pi*clamp((s.age-.34)/.79));
+ let s=visit,pace=Math.min(1,s.rate+.34*abs(s.bank)),a=s.steps,hop=s.mode==='board'?sin(pi*clamp((s.board-.84)/.74)):sin(pi*clamp((s.age-.34)/.79));
  const land=exp(-abs((s.mode==='board'?s.board-1.58:s.age-1.13))*16);
  const breath=.5+.5*sin(2.54*time+.4*sin(time));
  const idle=1-pace,hello=score===7&&s.inside>.85?smooth(1.65,.42,Math.hypot(s.x-little.x,s.z-little.z)):0;
- pos(pup,s.x,.037+.022*pace*abs(cos(a))+.73*hop,s.z);
+ pos(pup,s.x,.037+.032*pace*(.5+.5*cos(2*a-.92))-.005*abs(s.load)+.73*hop,s.z);
  pup.rotation.y=s.dir;pup.scale.setScalar(.895);pup.scale.y*=1-.147*land+.017*breath*idle;
  pos(footprint,s.x,.058,s.z);footprint.material.opacity=.94*(1-hop);footprint.visible=s.z<6.98;
- spine.rotation.set(.156*hop+.031*pace*cos(2*a),.056*pace*sin(a),.044*pace*sin(a-.8));
+ spine.rotation.set(.156*hop+.028*pace*cos(2*a-.87)+.012*s.load,.08*pace*sin(a)+.14*s.bank,.066*pace*sin(a-.8)-.08*s.bank);
  for(let [sh,leg,front,side] of feet){
   // Hind paw lifts just before its forepaw. The stance passes beneath the
   // shoulder at deck speed, while the swing lifts and curls the toes.
   let phi=a+(side<0?pi:0)+(front<0?1.32:0),lift=Math.max(0,cos(phi));
-  let drive=.586*sin(phi)*pace;
+  let drive=.545*sin(phi)*Math.sqrt(pace)*(1+.13*side*s.bank);
   sh.rotation.x=drive+hop*front*.61;
   leg.position.y=.123*lift**1.72*pace-.5*(1-cos(drive));
-  leg.rotation.x=lift*pace*.149
+  leg.rotation.x=lift*pace*(.19-.14*sin(phi))
  }
  let turn=.158*sin(.91*time)+.068*sin(.37*time),glance=s.focus==='glass'?.31:s.focus==='book'?.17:0;
- chin.rotation.y=turn*idle+.046*sin(a)*pace;
- chin.rotation.x=.038*cos(time*1.31)+.042*pace*sin(a*2)+glance-.19*hello-.14*land;
- chin.rotation.z=.051*idle*sin(.98*time)+.138*hello;
+ chin.rotation.y=turn*idle*.8-.06*sin(a-.31)*pace+.93*s.aim;
+ chin.rotation.x=.038*cos(time*1.31)+.024*pace*sin(a*2-.34)-.018*s.load+glance-.19*hello-.14*land;
+ chin.rotation.z=.051*idle*sin(.98*time)+.138*hello-.049*pace*sin(a-.61)+.11*s.bank;
  chin.position.y=.898+.014*breath-.062*hello;
- curl.rotation.z=.32*sin(time*1.91)+.146*pace;curl.rotation.x=.15*sin(time*1.34);
+ curl.rotation.z=.32*sin(time*1.91)+.146*pace-.59*s.bank;curl.rotation.x=.15*sin(time*1.34);
  swish.forEach((joint,i)=>{
   joint.rotation.z=(.043+.015*i)*sin(2.38*time-i*.54)+.057*pace*sin(a-i*.31);
   joint.rotation.x=(i===0?1.04:-.243)+.052*cos(time*2.04-i*.45)+.044*pace
  });
- tufts.forEach((ear,i)=>{ear.rotation.x=0;ear.rotation.z=(i?-1:1)*(.313+.147*Math.max(0,cos(time*1.77+3*i))**35)});
+ tufts.forEach((ear,i)=>{ear.rotation.x=s.aim*(i?.22:-.22);ear.rotation.z=(i?-1:1)*(.313+.147*Math.max(0,cos(time*1.77+3*i))**35)});
  for(let lid of lids)lid.scale.y=1-.939*Math.max(Math.max(0,cos(time*1.51+.37*sin(time*1.29)))**127,.27*hello);
 }
 
 const shipParts=[sea,boat,finBody,...pearls,drops];
 function resetVisit(){
- Object.assign(visit,{active:false,age:0,x:0,z:7.63,dir:0,steps:0,pace:0,inside:0,door:0,mode:'hop',target:null,focus:'',note:'',until:-1,read:-1,flare:-10,ringTime:-10});
+ Object.assign(visit,{active:false,age:0,x:0,z:7.63,dir:0,steps:0,pace:0,rate:0,bank:0,aim:0,load:0,inside:0,door:0,mode:'hop',target:null,focus:'',note:'',until:-1,read:-1,flare:-10,ringTime:-10});
  $('blackout').style.opacity='0'
 }
 function goAshore(){
@@ -190,7 +190,19 @@ function stepVisit(dt){
    if((dest.z-2.89)*(s.z-2.89)<0&&abs(s.x)>.34)dest={x:0,z:s.z};
    dx=dest.x-s.x;dz=dest.z-s.z;
   }
-  let d=Math.hypot(dx,dz),speed=s.mode==='back'?3.73:2.62,v=s.target?Math.min(dt*speed,d):dt*speed;
+  let d=Math.hypot(dx,dz),speed=s.mode==='back'?4.32:s.focus?2.94:2.62,v=s.target?Math.min(dt*speed,d):dt*speed;
+  // Face the destination before committing weight to a tight turn.
+  const desired=d>.00001?Math.atan2(-dx,-dz):s.dir;
+  const delta=Math.atan2(sin(desired-s.dir),cos(desired-s.dir));
+  s.aim=mix(s.aim,clamp(delta,-.76,.76),1-exp(-22*dt));
+  const envelope=s.target?smooth(.03,.63,d):1;
+  const speedTarget=d>.00001?(.16+.84*Math.sqrt(envelope))*(1-.972*smooth(.25,1.63,abs(delta))):0;
+  const oldRate=s.rate;s.rate=mix(oldRate,speedTarget,1-exp(-dt*(speedTarget<oldRate?15:8.8)));
+  s.bank=mix(s.bank,clamp(delta,-1.2,1.2),1-exp(-dt*6));
+  s.load=mix(s.load,(s.rate-oldRate)/Math.max(dt,.0001),1-exp(-dt*9));
+  // Preserve short keyboard nudges and let the auto-return round the doorway.
+  const control=s.mode==='back'?.62:s.target?0:.84;
+  v*=mix(s.rate,1,control);
   if(d>.00001){
    let nx=s.x+v*dx/d,nz=clamp(s.z+v*dz/d,-1.67,6.36);
    const doorway=z=>z>2.54&&z<frontStep;
@@ -198,16 +210,19 @@ function stepVisit(dt){
    let width=doorway(nz)?.51:nz>2.92?pierSpan:4.17;
    s.x=clamp(nx,-width,width);s.z=nz;
    if(s.z<-1.026&&abs(s.x)>1.63)s.z=-1.026;
-   let turn=Math.atan2(-dx,-dz)-s.dir;
-   s.dir+=Math.atan2(sin(turn),cos(turn))*(1-exp(-dt*14))
+   const pivot=(6.5+control*5)*dt;
+   s.dir+=clamp(delta*(1-exp(-dt*(7.8+control*4))),-pivot,pivot)
   }
+  if(d>.00001&&s.x===side&&s.z===old){s.rate=0;s.load=0}
   if(s.target&&Math.hypot(s.target.x-s.x,s.target.z-s.z)<.035){
-   if(s.mode==='back'){s.mode='board';s.board=0;s.dir=pi;s.target=null}
+   if(s.mode==='back'){s.mode='board';s.rate=s.bank=s.aim=s.load=0;s.board=0;s.dir=pi;s.target=null}
    else discover()
   }
  }
  let dist=Math.hypot(s.z-old,s.x-side);
- s.steps+=dist*4.57;s.pace=mix(s.pace,dist>.00012&&s.mode==='free'?1:s.mode==='back'?1:0,1-exp(-12*dt));
+ // Keep the scarf and reunion timing tied to actual foot travel.
+ s.steps+=dist*4.18+dt*3.65*abs(s.bank);
+ s.pace=mix(s.pace,dist>.00012&&s.mode==='free'?1:s.mode==='back'?1:0,1-exp(-12*dt));
  s.inside=mix(s.inside,smooth(3.58,2.11,s.z),1-exp(-dt*6));
  stepLittle(dt);stepGreeting(dt);s.door=mix(s.door,abs(s.z-2.94)<1.6&&abs(s.x)<1.4?1:0,1-exp(-dt*7));
  if(s.ringTime>=0&&s.echo<pattern.marks.length&&time-s.ringTime>=.79+pattern.marks[s.echo]){bell(501);s.echo++}

@@ -16,7 +16,7 @@ Use a WebGL 2 browser. The site opens in Chinese or English according to your br
 2. Find the star and moon in either order. Tap them, drag sideways or steer with the arrow keys. Ring the bell and watch the right-hand window.
 3. Go ashore if you like, then leave the harbour to gather six more stars. Missed lights return. Listen for your rhythm as you come home.
 
-## Build version 0.41.1
+## Build version 0.42.0
 
 From this directory, run `python build.py` with Python 3.9 or later. The build uses only the Python standard library. No API credentials or package downloads are needed.
 
