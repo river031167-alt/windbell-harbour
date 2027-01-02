@@ -1,6 +1,6 @@
 # Sea of Memories · Windbell Harbour  |  记忆星海 · 风铃港
 
-[**Play now · 在线试玩**](https://river031167-alt.github.io/windbell-harbour/) · [The making of Windbell Harbour · 制作手记](PROCESS.md) · [Prompts · 提示词](PROMPTS.md)
+[**Play now · 在线试玩**](https://river031167-alt.github.io/windbell-harbour/) · [The making of Windbell Harbour · 制作手记](PROCESS.md) · [Prompt excerpts · 提示词节选](PROMPTS.md) · [License scope · 许可范围](LICENSE.md)
 
 **Knock on the glass. The harbour remembers.**
 
@@ -49,7 +49,11 @@ Read [the illustrated development notes](PROCESS.md) for the design decisions be
 
 ## Credits and notices
 
-Three.js is bundled under the MIT license. Its [copyright and license notice](THREE-LICENSE.txt) is also included in both HTML outputs.
+The [MIT notice](THREE-LICENSE.txt) applies only to the bundled Three.js library. It is included in both HTML outputs. See [license scope](LICENSE.md) for details about the original game code and artwork.
+
+[MIT 许可声明](THREE-LICENSE.txt)仅适用于随游戏分发的 Three.js 库，离线版和网页版均保留原文。游戏原创代码和美术的[许可范围](LICENSE.md)另有说明。
+
+[The prompt collection](PROMPTS.md) includes selected Chinese excerpts, English translations and a separate reconstruction exercise written after development.
 
 ## 记忆星海 · 风铃港
 
